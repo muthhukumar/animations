@@ -3,22 +3,23 @@ import 'package:flutter/material.dart';
 
 class SliderButton extends StatefulWidget {
   const SliderButton({super.key});
-
   @override
   State<SliderButton> createState() => _SliderButtonState();
 }
 
 class _SliderButtonState extends State<SliderButton> {
   double _dx = 0.0;
+  double _startDragX = 0.0;
+  double _startKnobX = 0.0;
 
   @override
   Widget build(BuildContext context) {
     const double spacing = 8.0;
     const double knobSize = 40.0;
     const double gesturePadding = 16.0;
+
     final parentWidth = MediaQuery.of(context).size.width - (spacing * 2);
     final maxDx = parentWidth - knobSize - gesturePadding / 2;
-
     final progress = (_dx - spacing) / (maxDx - spacing);
     final iconAngle = progress * 180;
     final textOpacity = (1.0 - progress).clamp(0.0, 1.0);
@@ -45,7 +46,6 @@ class _SliderButtonState extends State<SliderButton> {
               ),
             ),
           ),
-
           AnimatedPositioned(
             duration: const Duration(milliseconds: 50),
             curve: Curves.easeOut,
@@ -53,16 +53,25 @@ class _SliderButtonState extends State<SliderButton> {
             top: (50 - knobSize - gesturePadding) / 2,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (details) {
+                _startDragX = details.globalPosition.dx;
+                _startKnobX = _dx;
+              },
               onHorizontalDragUpdate: (details) {
                 setState(() {
-                  _dx += details.delta.dx * 1.1;
+                  final totalDragDistance =
+                      details.globalPosition.dx - _startDragX;
+
+                  _dx = (_startKnobX + totalDragDistance * 1.1);
 
                   if (_dx < spacing) _dx = 0;
+
                   if (_dx > maxDx - spacing) _dx = maxDx - spacing;
                 });
               },
               onHorizontalDragEnd: (details) {
                 final progress = (_dx) / maxDx;
+
                 if (progress <= 0.65) {
                   setState(() => _dx = 0);
                 } else {

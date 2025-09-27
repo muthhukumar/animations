@@ -1,5 +1,4 @@
-import 'package:animations/slider_button_new.dart';
-import 'package:animations/slider_button_parent.dart';
+import 'package:animations/slider_button.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -33,7 +32,10 @@ class MyHomePage extends StatelessWidget {
       ),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.end,
-        children: [SliderButtonParent(), SliderButton(), SizedBox(height: 30)],
+        children: [
+          Center(child: SliderButton()),
+          SizedBox(height: 30),
+        ],
       ),
     );
   }
